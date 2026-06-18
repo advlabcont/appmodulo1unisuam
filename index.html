@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmpreendeQuiz - Módulo Unisuam</title>
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out forwards',
+                        'slide-up': 'slideUp 0.4s ease-out forwards',
+                        'bounce-slow': 'bounce 3s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Estilos base suaves */
+        body {
+            -webkit-tap-highlight-color: transparent;
+        }
+        .fill-current {
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 antialiased min-h-screen flex flex-col">
+
+    <!-- Container Principal do Aplicativo -->
+    <div id="app-root" class="flex-1 text-base w-full h-full flex flex-col"></div>
+
+    <!-- Modais Globais (Definições, Alertas, Curiosidade) -->
+    <div id="modal-container"></div>
+
+    <script>
+        // ==========================================
+        // 1. DADOS E BANCO DE QUESTÕES (80 Questões)
+        // ==========================================
+        const referenciasABNT = [
+            "BARON, R. A.; SHANE, S. A. Empreendedorismo: uma visão do processo. São Paulo: Cengage Learning, 2012.",
+            "DORNELAS, J. Empreendedorismo: transformando ideias em negócios. 6. ed. São Paulo: Atlas, 2016.",
+            "HISRICH, R. D.; PETERS, M. P.; SHEPHERD, D. Empreendedorismo. 9. ed. Porto Alegre: AMGH, 2014.",
+            "MARION, J. C. Contabilidade básica. 13. ed. São Paulo: Atlas, 2023.",
+            "MÜLLER, A. N. Contabilidade básica: fundamentos essenciais. São Paulo: Pearson Prentice Hall, 2009.",
+            "SÁ, A. L. Luca Pacioli: um mestre do renascimento. 2. ed. Brasília: Fundação Brasileira de Contabilidade, 2004."
+        ];
+
+        const quizDatabase = [
+            // COMPETÊNCIA 1
+            { id: 1, competence: 1, question: "Na análise de inovações empresariais, qual é a equação que define a inovação?", options: ["Criatividade + investimento + marketing", "Ideia + implementação + resultado", "Tecnologia + recursos + vendas", "Invenção + patente + lucro"], correct: 1, studyFeedback: "Rever Semana 01. Inovação requer a ideia, sua aplicação e a geração de resultados práticos reais.", curiosity: "A 3M é um exemplo clássico com o Post-it! Uma cola que 'falhou' virou um sucesso mundial por sua implementação criativa!" },
+            { id: 2, competence: 1, question: "O que é um Plano de Negócios?", options: ["Um documento contábil para impostos anuais.", "Ferramenta de planejamento que mostra onde a empresa está e onde quer chegar.", "Uma técnica de atração de clientes nas redes sociais.", "Registro cartorário exigido apenas para multinacionais."], correct: 1, studyFeedback: "Rever Semana 04. O Plano de Negócios é o mapa estratégico do seu negócio.", curiosity: "'Errar no papel é muito mais barato do que errar na prática!' O planejamento evita que a empresa feche no primeiro ano." },
+            { id: 3, competence: 1, question: "Como o empreendedorismo se manifesta no reconhecimento de oportunidades?", options: ["Apenas com a herança de uma empresa.", "Combinando conhecimentos, motivações e informações do ambiente para criar valor.", "Aguardando o governo criar subsídios garantidos.", "Copiando produtos concorrentes sem nenhuma alteração."], correct: 1, studyFeedback: "Rever Semana 01. A mentalidade empreendedora analisa falhas no mercado e cria soluções valiosas.", curiosity: "Muitos empreendedores de sucesso começaram resolvendo um problema que os incomodava profundamente no dia a dia!" },
+            { id: 4, competence: 1, question: "Qual técnica é muito utilizada para a geração rápida de múltiplas ideias criativas em grupo?", options: ["Benchmarking", "Balanço Patrimonial", "Brainstorming (Tempestade de ideias)", "Fluxo de Caixa"], correct: 2, studyFeedback: "Rever Semana 03. O Brainstorming encoraja a criatividade livre de julgamentos iniciais.", curiosity: "A regra de ouro do Brainstorming: quantidade importa mais que qualidade no início, e nenhuma ideia deve ser ridicularizada!" },
+            { id: 5, competence: 1, question: "O que a Matriz SWOT analisa no planejamento de uma empresa?", options: ["Apenas os impostos federais.", "Forças, Fraquezas, Oportunidades e Ameaças.", "Receitas e Despesas do mês anterior.", "O quadro de funcionários e salários."], correct: 1, studyFeedback: "Rever Semana 04. SWOT é uma sigla em inglês para Strengths, Weaknesses, Opportunities e Threats.", curiosity: "A Matriz SWOT também pode ser chamada de matriz 'FOFA' no Brasil!" },
+            { id: 6, competence: 1, question: "Sobre o Capital de Giro, qual afirmação está correta?", options: ["É o valor gasto apenas na compra de imóveis e veículos da empresa.", "Representa os recursos financeiros necessários para manter as operações diárias da empresa.", "É o imposto pago ao Governo anualmente.", "Corresponde ao lucro distribuído aos sócios."], correct: 1, studyFeedback: "Rever Semana 02. O capital de giro garante a sobrevivência da empresa entre o momento que ela paga fornecedores e recebe dos clientes.", curiosity: "A falta de Capital de Giro é o principal motivo de falência precoce nas pequenas empresas!" },
+            { id: 7, competence: 1, question: "No contexto empreendedor, o que são os 'Stakeholders'?", options: ["Apenas os donos da empresa.", "Somente os fornecedores de matéria-prima.", "Qualquer grupo de pessoas ou entidades que afetam ou são afetados pelo negócio.", "Ferramentas de software utilizadas no caixa."], correct: 2, studyFeedback: "Rever Semana 02. Stakeholders incluem clientes, funcionários, fornecedores, governo e a comunidade.", curiosity: "Manter os Stakeholders engajados é a chave para a sustentabilidade de uma marca!" },
+            { id: 8, competence: 1, question: "Diferencie 'Invenção' de 'Inovação' na visão empreendedora:", options: ["São palavras idênticas.", "Invenção é a criação técnica; Inovação exige que essa criação tenha utilidade e ganhe o mercado.", "A invenção já gera lucro automaticamente, a inovação não.", "Inovação é apenas tecnológica, invenção é artística."], correct: 1, studyFeedback: "Rever Semana 01. Inovar é levar a ideia à implementação e gerar resultado tangível.", curiosity: "A roda foi uma invenção. Colocar uma roda na mala de viagem foi uma inovação que revolucionou os aeroportos!" },
+            { id: 9, competence: 1, question: "O empreendedorismo por 'necessidade' difere do empreendedorismo por 'oportunidade' porque:", options: ["Ocorre devido à falta de alternativas de renda, enquanto o outro nasce da visão de um nicho inexplorado.", "Ocorre apenas com jovens recém-formados.", "Só acontece em países desenvolvidos.", "Garante lucros maiores no longo prazo."], correct: 0, studyFeedback: "Rever Semana 01. No Brasil, muitos empreendem por necessidade devido a crises econômicas.", curiosity: "Você sabia que a venda de bolos no pote é um grande exemplo de empreendedorismo de necessidade que virou império para muita gente?" },
+            { id: 10, competence: 1, question: "Uma empresa que lança uma versão melhorada de um produto existente realiza:", options: ["Uma destruição completa de mercado.", "Uma inovação incremental.", "Uma invenção do zero.", "Apenas uma alteração contábil."], correct: 1, studyFeedback: "Rever Semana 01. Inovações incrementais melhoram o que já existe (como novas versões de celulares).", curiosity: "Quando a Apple lança um novo iPhone com uma câmera ligeiramente melhor, ela está praticando inovação incremental!" },
+            { id: 11, competence: 1, question: "Um dos maiores motivos que levam as empresas ao insucesso precoce é:", options: ["O excesso de vendas.", "O planejamento excessivo.", "A falta de planejamento estruturado (Plano de Negócios).", "A contratação de funcionários experientes."], correct: 2, studyFeedback: "Rever Semana 04. A falta de planejamento cega o gestor sobre os riscos reais.", curiosity: "Pesquisas indicam que empresas que planejam têm chance 60% maior de sobreviver além do quinto ano." },
+            { id: 12, competence: 1, question: "Grupos de discussão (Focus Groups) são usados no empreendedorismo para:", options: ["Geração de ideias e entendimento das reações dos consumidores.", "Aprovar financiamentos bancários.", "Declarar impostos.", "Demissão de funcionários."], correct: 0, studyFeedback: "Rever Semana 03. Os grupos de discussão capturam a percepção real dos potenciais clientes.", curiosity: "Até grandes estúdios de cinema usam grupos de discussão para testar se os filmes terão um final agradável ao público!" },
+            { id: 13, competence: 1, question: "O processo criativo geralmente NÃO acontece 'do nada'. Ele é impulsionado por:", options: ["Dinheiro e status.", "Apatia e repetição.", "Curiosidade, conhecimento prévio e busca por soluções.", "Ignorar problemas do dia a dia."], correct: 2, studyFeedback: "Rever Semana 03. Criatividade não é só talento, é observação e combinação de conhecimentos.", curiosity: "A criatividade é como um músculo: quanto mais você pratica resolver problemas pequenos, mais forte ela fica para os grandes!" },
+            { id: 14, competence: 1, question: "Segundo Porter, obter uma 'vantagem competitiva' significa:", options: ["Fazer tudo exatamente igual à concorrência.", "Ter algo valioso, difícil de imitar e que o destaque no mercado.", "Vender produtos com defeito por preços baixos.", "Não ter nenhum funcionário registrado."], correct: 1, studyFeedback: "Rever Semana 02. Vantagem competitiva garante a sustentabilidade e os lucros a longo prazo.", curiosity: "A receita secreta da Coca-Cola é um dos exemplos mais antigos de vantagem competitiva inimitável!" },
+            { id: 15, competence: 1, question: "Qual o foco principal do Sumário Executivo no Plano de Negócios?", options: ["Ser um livro longo de 500 páginas sobre finanças.", "Resumir de forma clara e atrativa os pontos mais importantes do projeto.", "Listar apenas os defeitos do produto.", "Registrar as férias dos empregados."], correct: 1, studyFeedback: "Rever Semana 04. É a parte mais importante, pois é a primeira que o investidor lê.", curiosity: "Se o Sumário Executivo não chamar atenção na primeira página, muitos investidores sequer abrem o resto do plano!" },
+            { id: 16, competence: 1, question: "No estudo de viabilidade, o empreendedor deve se perguntar:", options: ["Qual a cor da parede da fábrica?", "Existe um mercado real e pagante para essa minha solução?", "Posso evitar pagar o salário mínimo?", "O produto é bonito no papel?"], correct: 1, studyFeedback: "Rever Semana 04. Sem mercado disposto a pagar, o melhor produto do mundo não gera negócio viável.", curiosity: "Já existiram inovações incríveis que falharam porque as pessoas simplesmente não achavam que precisavam comprar aquilo!" },
+            { id: 17, competence: 1, question: "O conceito de 'Nova Entrada' na estratégia empreendedora se refere a:", options: ["Admitir um novo funcionário de limpeza.", "Lançar algo inédito, entrar em um novo mercado ou criar uma nova empresa.", "Comprar móveis novos para a sede.", "Pagar uma taxa de alvará."], correct: 1, studyFeedback: "Rever Semana 02. Explorar novas entradas é arriscado, mas pode trazer grandes retornos de pioneirismo.", curiosity: "Ser o 'primeiro a entrar' no mercado tem grande vantagem, mas exige educar o público sobre o novo produto!" },
+            { id: 18, competence: 1, question: "Análise da concorrência requer:", options: ["Ignorar o que os outros fazem e seguir cegamente a intuição.", "Identificar concorrentes diretos/indiretos e entender suas forças e fraquezas.", "Roubar as ideias dos rivais.", "Criar um monopólio ilegal."], correct: 1, studyFeedback: "Rever Semana 04. Observar a concorrência ensina onde estão as falhas que sua empresa pode cobrir.", curiosity: "Muitas empresas descobrem novos nichos lucrativos apenas lendo as reclamações dos clientes nas redes sociais da concorrência!" },
+            { id: 19, competence: 1, question: "Quando uma empresa tem ciclos de vida mais curtos para seus produtos, ela deve:", options: ["Inovar com muito mais rapidez e frequência.", "Aguardar anos antes de lançar algo novo.", "Fechar a fábrica.", "Reduzir salários."], correct: 0, studyFeedback: "Rever Semana 02. Produtos de tecnologia, por exemplo, ficam obsoletos rapidamente, exigindo ritmo de inovação acelerado.", curiosity: "O ciclo de vida dos videogames hoje é bem mais curto que antigamente. A cada ano surge uma placa de vídeo revolucionária!" },
+            { id: 20, competence: 1, question: "Um Plano de Negócios deve ser considerado um documento:", options: ["Engessado, feito apenas uma vez na vida.", "Dinâmico, revisado periodicamente conforme a realidade do mercado.", "Exclusivo para o banco ler.", "Secreto, que nem os sócios devem ler."], correct: 1, studyFeedback: "Rever Semana 04. Planos mudam porque o mundo e o mercado mudam. É um guia flexível.", curiosity: "O plano de negócios do Airbnb precisou ser reescrito várias vezes até os investidores acreditarem na ideia de alugar colchões em salas!" },
+
+            // COMPETÊNCIA 2
+            { id: 21, competence: 2, question: "De acordo com o Instituto Ethos, uma empresa socialmente responsável deve:", options: ["Integrar questões éticas, sociais e ambientais no seu dia a dia e estratégia.", "Focar exclusivamente no lucro financeiro.", "Fazer caridade apenas no Natal.", "Descartar lixo nos rios para reduzir custos."], correct: 0, studyFeedback: "Rever Semana 05. Responsabilidade social envolve toda a cadeia de stakeholders e impacto ambiental.", curiosity: "Responsabilidade social aumenta a lucratividade a longo prazo, pois atrai consumidores e talentos alinhados com os mesmos valores!" },
+            { id: 22, competence: 2, question: "A norma internacional ISO 26000 tem como principal objetivo:", options: ["Fornecer diretrizes sobre responsabilidade social sem a finalidade de certificação.", "Multar empresas poluidoras.", "Reduzir impostos trabalhistas.", "Aprovar planos de saúde corporativos."], correct: 0, studyFeedback: "Rever Semana 05. Diferente da ISO 9001, a 26000 serve apenas como um guia inspirador e voluntário.", curiosity: "Qualquer empresa, seja uma gigantesca fábrica ou uma padaria de bairro, pode aplicar os preceitos da ISO 26000!" },
+            { id: 23, competence: 2, question: "Conforme o Artigo 966 do Código Civil, quem é considerado Empresário?", options: ["Aquele que presta serviço filantrópico esporádico.", "Quem exerce profissionalmente atividade econômica organizada para a produção/circulação de bens ou serviços.", "O médico que atende sozinho em seu consultório particular.", "Qualquer cidadão que tenha um CPF."], correct: 1, studyFeedback: "Rever Semana 06. A atividade tem que ter fim lucrativo, habitualidade e organização.", curiosity: "Profissionais liberais (médicos, advogados) não são considerados 'empresários' pela lei, a não ser que organizem sua atividade como um grande hospital ou grande banca de sócios!" },
+            { id: 24, competence: 2, question: "A diferença entre 'Cidadania Empresarial' e 'Filantropia' é:", options: ["A cidadania atua nas causas dos problemas sociais junto aos negócios; a filantropia é apenas doação pontual.", "Não existe diferença.", "A filantropia é obrigatória por lei, a cidadania não.", "Cidadania foca apenas em pagar os salários no dia certo."], correct: 0, studyFeedback: "Rever Semana 05. Filantropia não muda necessariamente a essência do negócio, a cidadania empresarial muda.", curiosity: "Doar cestas básicas é filantropia. Oferecer treinamento e empregos para tirar pessoas da pobreza é cidadania empresarial!" },
+            { id: 25, competence: 2, question: "Para o Direito do Trabalho (Art. 3º CLT), são características do Empregado:", options: ["Pessoa jurídica, eventualidade, sem subordinação.", "Pessoa física, pessoalidade, não eventualidade, subordinação e onerosidade.", "Trabalhador voluntário em ONGs.", "Sócio da empresa que recebe lucro."], correct: 1, studyFeedback: "Rever Semana 08. Se faltar um desses elementos, o vínculo empregatício pode não ser reconhecido.", curiosity: "A 'pessoalidade' significa que o empregado não pode mandar o irmão trabalhar no lugar dele se acordar doente!" },
+            { id: 26, competence: 2, question: "A subordinação jurídica (elemento do vínculo empregatício) significa que:", options: ["O empregado é um escravo da empresa.", "O empregado acata as ordens e o poder diretivo do empregador quanto à forma do trabalho.", "O empregado dita as regras do horário da fábrica.", "O empregador obedece aos clientes."], correct: 1, studyFeedback: "Rever Semana 08. O empregador assume os riscos e, por isso, tem o poder de direcionar o trabalho do empregado.", curiosity: "Com o home office e as plataformas digitais, o conceito de 'subordinação' vem sendo muito debatido nos tribunais modernos!" },
+            { id: 27, competence: 2, question: "O conceito de Empregador (Art. 2º CLT) abrange a empresa (individual ou coletiva) que, assumindo os riscos da atividade econômica:", options: ["Admite, assalaria e dirige a prestação pessoal de serviços.", "Apenas repassa os prejuízos aos funcionários.", "Atua exclusivamente como voluntária.", "Não paga salários."], correct: 0, studyFeedback: "Rever Semana 08. O empregador assume os riscos (Princípio da Alteridade). O empregado não sofre redução de salário se a empresa não lucrar num mês.", curiosity: "Profissionais liberais, ONGs e até clubes recreativos se equiparam a 'empregadores' quando assinam a carteira de alguém!" },
+            { id: 28, competence: 2, question: "No registro empresarial, é OBRIGATÓRIO que o empresário se inscreva na:", options: ["Delegacia de Polícia.", "Junta Comercial do respectivo Estado (ou Registro Civil de Pessoas Jurídicas).", "Secretaria de Cultura.", "OAB."], correct: 1, studyFeedback: "Rever Semana 07. A inscrição no Registro Público de Empresas Mercantis deve ser feita ANTES do início da atividade.", curiosity: "As Juntas Comerciais existem no Brasil há muito tempo, e a Junta do Rio de Janeiro é uma das mais antigas, datando do império!" },
+            { id: 29, competence: 2, question: "O Estatuto Nacional da Microempresa (Lei Complementar 123) criou um regime tributário simplificado conhecido como:", options: ["Lucro Real.", "Lucro Presumido.", "Simples Nacional.", "Imposto Fixo Anual."], correct: 2, studyFeedback: "Rever Semana 07. O Simples Nacional reúne a cobrança de vários tributos municipais, estaduais e federais numa única guia (DAS).", curiosity: "O Simples Nacional foi criado para desburocratizar a vida do pequeno empreendedor e diminuir a mortalidade dos pequenos negócios." },
+            { id: 30, competence: 2, question: "Sobre o Microempreendedor Individual (MEI):", options: ["Pode ter até 50 funcionários.", "Não possui limite de faturamento anual.", "Foi criado para formalizar profissionais autônomos com um baixo custo tributário fixo.", "Exige que o empreendedor tenha dois sócios obrigatoriamente."], correct: 2, studyFeedback: "Rever Semana 07. O MEI legalizou milhões de trabalhadores informais no Brasil, permitindo acesso à previdência social.", curiosity: "O MEI tem direito a benefícios do INSS, como auxílio-maternidade e auxílio-doença, pagando uma taxa muito acessível mensalmente!" },
+            { id: 31, competence: 2, question: "Na gestão de recursos ambientais, adotar medidas sustentáveis significa:", options: ["Gastar todos os recursos rapidamente para obter lucro imediato.", "Atender às necessidades do presente sem comprometer a capacidade das gerações futuras de atenderem suas próprias necessidades.", "Ignorar legislações governamentais ambientais.", "Proibir completamente o funcionamento das fábricas."], correct: 1, studyFeedback: "Rever Semana 05. O desenvolvimento sustentável alia economia, sociedade e conservação ambiental.", curiosity: "O conceito clássico de sustentabilidade surgiu do famoso 'Relatório Brundtland' da ONU, lá em 1987!" },
+            { id: 32, competence: 2, question: "Um dos pilares do conceito moderno de empresas para a ISO 26000 é o 'Accountability'. O que isso significa?", options: ["Um software contábil.", "A responsabilização e a prestação de contas transparente da empresa por seus atos perante a sociedade.", "Esconder os balanços dos fiscais.", "A conta bancária da organização."], correct: 1, studyFeedback: "Rever Semana 05. A transparência (accountability) é fundamental para a ética corporativa.", curiosity: "As maiores empresas do mundo publicam anualmente 'Relatórios de Sustentabilidade' para prestarem contas ao público." },
+            { id: 33, competence: 2, question: "Sobre Relações Públicas (RP) em uma empresa, sua principal função vinculada à responsabilidade social é:", options: ["Vender os produtos diretamente porta a porta.", "Gerenciar a reputação, imagem e a comunicação transparente com os públicos de interesse.", "Apenas formatar contratos jurídicos.", "Reduzir impostos com fraudes fiscais."], correct: 1, studyFeedback: "Rever Semana 05. Relações Públicas alinham a identidade da empresa com o que o público percebe dela.", curiosity: "O trabalho de um RP é que salva a vida de muitas marcas gigantes quando ocorre uma crise de imagem!" },
+            { id: 34, competence: 2, question: "O requisito 'Não Eventualidade' no contrato de trabalho indica que:", options: ["O trabalhador pode ir apenas quando sentir vontade.", "O serviço tem caráter de continuidade e expectativa de repetição contínua, não sendo meramente esporádico.", "O trabalho acontece apenas num evento de fim de ano.", "O salário é pago em dias aleatórios."], correct: 1, studyFeedback: "Rever Semana 08. Se você trabalha de forma habitual para uma empresa, integrando o negócio dela, a lei enxerga vínculo.", curiosity: "É por causa da 'não eventualidade' que um encanador chamado uma vez para um conserto não se torna seu empregado!" },
+            { id: 35, competence: 2, question: "O elemento da 'Onerosidade' do vínculo empregatício significa que:", options: ["O contrato deve ter um ônus fiscal.", "O trabalhador espera receber um salário em troca de sua força de trabalho.", "O empregado deve pagar para trabalhar.", "O serviço é feito de forma altruísta."], correct: 1, studyFeedback: "Rever Semana 08. Trabalho escravo ou voluntário não possui o elemento onerosidade, não sendo vínculo regido pela CLT.", curiosity: "Até o pagamento feito em 'utilidades', como moradia e comida cedidos pela empresa, pode compor a onerosidade em casos específicos rurais!" },
+            { id: 36, competence: 2, question: "A figura da Personalidade Jurídica no Direito Comercial permite que:", options: ["O sócio misture sua conta pessoal com a da empresa.", "A empresa seja vista como um 'ente' separado, capaz de ter direitos, bens próprios e deveres independentes dos sócios.", "A empresa seja isenta de todas as leis.", "Empresas não paguem impostos."], correct: 1, studyFeedback: "Rever Semana 06. O patrimônio da empresa não se confunde com o do dono (Princípio da Entidade).", curiosity: "É por ter 'Personalidade Jurídica' que a empresa tem o próprio CPF corporativo (que chamamos de CNPJ)!" },
+            { id: 37, competence: 2, question: "O que significa dizer que o empregador assume os 'Riscos da Atividade Econômica'?", options: ["Ele pode descontar dos salários as mercadorias que não venderam.", "Ele deve pagar o salário mesmo se o negócio estiver dando prejuízo naquele mês.", "Ele não precisa ter sede física.", "Ele joga em bolsa de valores obrigatoriamente."], correct: 1, studyFeedback: "Rever Semana 08. O princípio da alteridade garante que o trabalhador não divida os riscos do negócio, apenas os frutos do seu trabalho.", curiosity: "Se um restaurante não tiver clientes na terça-feira chuvosa, o garçom ainda assim recebe a diária e salário dele. É o risco do dono!" },
+            { id: 38, competence: 2, question: "No contexto empresarial moderno, o que quer dizer 'Due Diligence'?", options: ["Fugir das responsabilidades legais.", "Auditoria ou investigação cuidadosa dos riscos, documentos e da saúde de uma empresa (frequentemente antes de uma compra).", "Demissão em massa.", "Desvio de finalidade."], correct: 1, studyFeedback: "Rever Semana 05. A diligência prévia previne o investidor de comprar uma empresa cheia de dívidas ocultas.", curiosity: "A 'Due Diligence' é tão rigorosa que os advogados e contadores checam até processos trabalhistas abertos há anos antes de fechar negócio!" },
+            { id: 39, competence: 2, question: "Um dos grandes marcos da Lei 10.406/2002 (Novo Código Civil Brasileiro) no ramo empresarial foi:", options: ["Acabar com o comércio.", "Unificar parte do direito civil com o direito comercial, adotando a moderna 'Teoria da Empresa'.", "Abolir as notas fiscais.", "Proibir empresas estrangeiras."], correct: 1, studyFeedback: "Rever Semana 07. A Teoria da Empresa substituiu a antiga Teoria dos Atos de Comércio, focando na organização da atividade.", curiosity: "O Brasil se inspirou no modelo italiano para adotar a Teoria da Empresa e modernizar o direito nos anos 2000!" },
+            { id: 40, competence: 2, question: "Qual característica central separa um 'Empregado' de um 'Profissional Autônomo'?", options: ["A competência técnica.", "A subordinação (autônomo dita suas regras, empregado segue as diretrizes do patrão).", "O uso de uniformes.", "A nacionalidade."], correct: 1, studyFeedback: "Rever Semana 08. O autônomo não sofre o poder diretivo contínuo do contratante, ele organiza a própria rotina.", curiosity: "Se um motorista decide os dias, horas e recusa corridas à vontade sem punição patronal, há forte indício de autonomia e não subordinação!" },
+
+            // COMPETÊNCIA 3
+            { id: 41, competence: 3, question: "Quem é mundialmente conhecido como o 'pai da contabilidade moderna' por sistematizar o Método das Partidas Dobradas?", options: ["Adam Smith", "Karl Marx", "Frei Luca Pacioli", "Isaac Newton"], correct: 2, studyFeedback: "Rever Semana 09. Pacioli documentou o método em 1494 no seu tratado matemático.", curiosity: "Luca Pacioli ensinou matemática e geometria para ninguém menos que Leonardo da Vinci no Renascimento!" },
+            { id: 42, competence: 3, question: "A equação fundamental da contabilidade e do Balanço Patrimonial é:", options: ["Lucro = Receitas - Despesas", "Ativo = Passivo + Patrimônio Líquido", "Capital de Giro = Ativo - Lucro", "Caixa = Bancos + Clientes"], correct: 1, studyFeedback: "Rever Semana 10. O total das Aplicações (Ativo) deve bater perfeitamente com o total das Origens (Passivo + PL).", curiosity: "Essa equação é a razão pela qual se chama 'Balanço': os dois lados da balança financeira da empresa têm que ter o mesmo peso exato!" },
+            { id: 43, competence: 3, question: "Na ciência contábil, o que significa a palavra 'Patrimônio'?", options: ["O dinheiro que o dono tem no banco.", "O conjunto de bens, direitos e obrigações de uma entidade.", "Somente as dívidas a longo prazo.", "Os veículos de luxo dos diretores."], correct: 1, studyFeedback: "Rever Semana 10. Patrimônio abrange a parte positiva (bens e direitos) e a parte negativa (obrigações).", curiosity: "Quando uma empresa quebra, ela pode ter o Patrimônio Líquido 'Negativo', ou seja, as obrigações são maiores que todos os bens somados!" },
+            { id: 44, competence: 3, question: "Na estrutura do Balanço Patrimonial, como as contas do ATIVO são ordenadas?", options: ["Ordem alfabética.", "Em ordem decrescente de Grau de Liquidez (o que vira dinheiro mais rápido fica no topo).", "Em ordem crescente de tamanho do bem.", "De forma aleatória."], correct: 1, studyFeedback: "Rever Semana 12. O Caixa e Bancos ficam no alto, enquanto prédios e máquinas ficam no final.", curiosity: "O grau de liquidez é vital para investidores saberem se a empresa tem dinheiro rápido para emergências." },
+            { id: 45, competence: 3, question: "E como as contas do PASSIVO são ordenadas no Balanço Patrimonial?", options: ["Ordem de cor das planilhas.", "Ordem alfabética reversa.", "Ordem decrescente de Exigibilidade (as dívidas que vencem primeiro ficam no topo).", "As menores dívidas primeiro."], correct: 2, studyFeedback: "Rever Semana 12. Assim como a liquidez, a exigibilidade prioriza o curto prazo para evitar atrasos urgentes.", curiosity: "Dívidas com fornecedores e funcionários sempre aparecem perto do topo do passivo porque costumam vencer no mesmo mês!" },
+            { id: 46, competence: 3, question: "Qual o objeto principal de estudo da Contabilidade?", options: ["A carga tributária.", "O registro criminal das empresas.", "O Patrimônio das entidades econômicas e suas variações.", "A publicidade e o marketing corporativo."], correct: 2, studyFeedback: "Rever Semana 09. A contabilidade estuda e controla o patrimônio para prover informações.", curiosity: "A contabilidade é muitas vezes chamada de 'a linguagem dos negócios' em todo o mundo corporativo!" },
+            { id: 47, competence: 3, question: "O que representa o 'Capital Social' na contabilidade de uma empresa?", options: ["O lucro diário gerado nas vendas.", "A doação feita por ONGs.", "O valor do investimento inicial e de reforço injetado pelos sócios na abertura da empresa.", "O imposto devido sobre serviços."], correct: 2, studyFeedback: "Rever Semana 10. Pertence ao Patrimônio Líquido, sendo a principal fonte de recursos próprios.", curiosity: "Se um sócio entra com um carro para as entregas da padaria, o valor desse carro compõe o Capital Social da empresa!" },
+            { id: 48, competence: 3, question: "Por que durante a Idade Média os europeus tinham receio de registrar valores negativos em relatórios com numerais arábicos?", options: ["Porque exigia muita tinta da pena.", "O papel era escasso.", "A superstição da época considerava números negativos e arábicos 'maléficos', usando-se parênteses como disfarce.", "Os contadores não sabiam subtrair."], correct: 2, studyFeedback: "Rever Semana 09. Essa é uma das razões históricas pelas quais a contabilidade costuma usar (parênteses) no lugar do sinal de menos até hoje.", curiosity: "Isso é um clássico! Na leitura de um balanço, ver um valor entre parênteses como (5.000) significa dedução ou prejuízo." },
+            { id: 49, competence: 3, question: "Como o Livro Diário registra os fatos contábeis?", options: ["Em rigorosa ordem cronológica de dia, mês e ano.", "Apenas no fim do ano.", "Agrupando por tipo de conta apenas.", "No rascunho de papel sem validade."], correct: 0, studyFeedback: "Rever Semana 11. Como o nome diz, o Diário é a memória do dia a dia da empresa.", curiosity: "O Livro Diário no passado era costurado e tinha suas páginas furadas e amarradas no cartório para garantir que ninguém arrancaria uma folha para fraudar dados!" },
+            { id: 50, competence: 3, question: "Qual é a principal função do Livro Razão?", options: ["Contar a história literária da empresa.", "Agrupar e resumir de forma sistemática e analítica todas as movimentações por tipo de conta individual (Caixa, Bancos, Clientes).", "Guardar notas fiscais de papel.", "Fazer o cálculo rescisório."], correct: 1, studyFeedback: "Rever Semana 11. Enquanto o Diário foca na data, o Razão foca na CONTA, ajudando a achar saldos facilmente.", curiosity: "Graças aos softwares contábeis, hoje um Livro Razão que levaria semanas para ser montado a caneta é gerado em 1 milissegundo!" },
+            { id: 51, competence: 3, question: "Para a contabilidade, os 'Direitos' representam:", options: ["Deveres civis e morais da empresa.", "O poder de mandar nos funcionários.", "Valores que a empresa tem a receber de terceiros (Ex: Clientes, Duplicatas a Receber).", "O direito de não pagar impostos."], correct: 2, studyFeedback: "Rever Semana 10. Se a empresa vende a prazo, ela cria um Direito de cobrar esse valor depois.", curiosity: "Um balanço com muitos 'Direitos' mas pouco 'Caixa' indica que a empresa vendeu bem, mas ainda não viu a cor do dinheiro!" },
+            { id: 52, competence: 3, question: "Usuários externos utilizam a contabilidade financeira. Qual destes NÃO é um usuário externo típico?", options: ["Bancos (para conceder crédito).", "Governo (para fiscalizar impostos).", "Gerente de Produção (para decidir se corta material interno da fábrica).", "Investidores da Bolsa de Valores."], correct: 2, studyFeedback: "Rever Semana 09. O Gerente de Produção é um usuário INTERNO, usando a contabilidade gerencial/custos.", curiosity: "A contabilidade é tão versátil que tem relatórios feitos só para agradar fiscais da Receita Federal e outros feitos só para ajudar diretores internos." },
+            { id: 53, competence: 3, question: "O Sistema Público de Escrituração Digital (SPED) revolucionou o Brasil. O que ele fez?", options: ["Substituiu os livros em papel (Diário e Razão) pela escrituração eletrônica assinada digitalmente.", "Criou uma nova moeda no país.", "Perdoou as dívidas das empresas.", "Proibiu os contadores de trabalhar."], correct: 0, studyFeedback: "Rever Semana 11. O SPED unificou o envio de informações da empresa diretamente para o servidor da Receita.", curiosity: "Com o SPED, a Receita Federal consegue auditar a contabilidade de milhares de empresas simultaneamente usando supercomputadores!" },
+            { id: 54, competence: 3, question: "O Ativo Circulante é composto por:", options: ["Máquinas e galpões da fábrica que duram 20 anos.", "Direitos autorais de músicas.", "Dinheiro em caixa, bancos, estoques e contas a receber no curto prazo (geralmente até 1 ano).", "Impostos a pagar."], correct: 2, studyFeedback: "Rever Semana 12. Tudo que 'circula' na empresa e vira dinheiro rápido para sustentar a operação.", curiosity: "Seu 'estoque' é um ativo circulante. Quanto mais rápido o estoque sai das prateleiras, mais saudável está o giro da empresa." },
+            { id: 55, competence: 3, question: "Os grupos principais do Patrimônio Líquido são:", options: ["Salários e fornecedores.", "Capital Social, Reservas de Lucros e Prejuízos Acumulados.", "Bancos e mercadorias.", "Multas e Juros a pagar."], correct: 1, studyFeedback: "Rever Semana 12. O PL é a riqueza que de fato pertence aos donos, após pagar todos os passivos.", curiosity: "O Patrimônio Líquido é o grande termômetro: se ele cresce a cada ano, a empresa está enriquecendo os sócios; se diminui, está consumindo riqueza!" },
+            { id: 56, competence: 3, question: "O que diz o 'Princípio da Entidade' na contabilidade?", options: ["A empresa é livre de tributos.", "A igreja e a empresa são a mesma coisa.", "O patrimônio da empresa NÃO se mistura com o patrimônio particular dos sócios.", "Contadores podem trabalhar de graça."], correct: 2, studyFeedback: "Rever Semana 09/10. O empresário não deve usar o cartão de crédito da empresa para pagar o supermercado da família.", curiosity: "A quebra do Princípio da Entidade é a principal causa de falência de pequenos negócios e conflitos violentos entre familiares!" },
+            { id: 57, competence: 3, question: "O que representa o 'Lucro' na evolução patrimonial dos rebanhos antigos que deram origem à contabilidade rústica?", options: ["Uma punição divina.", "A variação positiva do patrimônio (ter 18 ovelhas num inverno quando tinha 12 no anterior).", "A fome.", "A perda de moedas."], correct: 1, studyFeedback: "Rever Semana 09. A contabilidade nasceu da necessidade humana de controlar o crescimento da sua riqueza física.", curiosity: "Antes das moedas e notas, o lucro era medido literalmente pelo número de cabeças de gado ou sacos de trigo colhidos!" },
+            { id: 58, competence: 3, question: "Bens Intangíveis, que ficam no Ativo Não Circulante, são:", options: ["Caminhões e tratores.", "Bens que não possuem existência física, como Marcas, Patentes e Softwares.", "Dinheiro vivo no caixa da empresa.", "O terreno da fábrica."], correct: 1, studyFeedback: "Rever Semana 10/12. Não se pode tocar em uma marca, mas ela tem um valor gigantesco para a empresa.", curiosity: "A marca 'Coca-Cola' vale dezenas de bilhões de dólares no balanço contábil da empresa. É o seu maior Ativo Intangível!" },
+            { id: 59, competence: 3, question: "Segundo as normas, as demonstrações financeiras obrigatórias em Sociedades Anônimas brasileiras baseiam-se principalmente na lei:", options: ["Lei das Contravenções (Dec. Lei 3688).", "Lei de Diretrizes Básicas (LDB 9394).", "Lei das S.A. (Lei 6.404/1976 alterada em 2007).", "Lei Maria da Penha."], correct: 2, studyFeedback: "Rever Semana 12/16. A lei 6.404/76 é a 'Bíblia' estrutural das S.A. no Brasil e molda todas as grandes contabilidades corporativas.", curiosity: "Em 2007 a Lei 11.638 atualizou a velha lei brasileira para o padrão IFRS (padrão internacional de contabilidade)!" },
+            { id: 60, competence: 3, question: "O conceito de Contabilidade Gerencial foca em:", options: ["Sonegar impostos para o gerente.", "Produzir informações confidenciais, rápidas e úteis para a tomada de decisões diárias internas da diretoria.", "Publicar dados em jornais abertos.", "Realizar apenas registros históricos do passado sem utilidade futura."], correct: 1, studyFeedback: "Rever Semana 11. Diferente da financeira, a gerencial não tem regras engessadas governamentais, ela serve à inteligência da empresa.", curiosity: "Seu painel de métricas que mostra quantas vendas caíram nas últimas 2 horas no site é pura contabilidade gerencial digital!" },
+
+            // COMPETÊNCIA 4
+            { id: 61, competence: 4, question: "Qual é a regra principal do Método das Partidas Dobradas?", options: ["Débito = Prejuízo; Crédito = Lucro.", "Para todo lançamento a débito em uma conta, deve existir um lançamento a crédito de igual valor em outra conta.", "Cada vez que você perde dinheiro, deve dobrar a aposta.", "Não é preciso lançar o crédito se o débito for pequeno."], correct: 1, studyFeedback: "Rever Semana 13. Esse equilíbrio absoluto é a mágica que faz o balanço patrimonial 'fechar' com os dois lados iguais.", curiosity: "Se o sistema contábil der 1 centavo de diferença entre débitos e créditos totais, o balanço 'não bate' e o contador não dorme!" },
+            { id: 62, competence: 4, question: "No raciocínio contábil de contas patrimoniais, o 'DÉBITO' representa:", options: ["Sempre um aumento nas dívidas.", "A APLICAÇÃO dos recursos (ex: a entrada de dinheiro no Caixa, a compra de um carro).", "A destruição da empresa.", "Um roubo."], correct: 1, studyFeedback: "Rever Semana 13. Onde o recurso é alocado ou aplicado na empresa recebe um Débito.", curiosity: "Esqueça seu extrato bancário pessoal! Na contabilidade empresarial, se entrou dinheiro no Caixa, a conta Caixa recebe um Débito!" },
+            { id: 63, competence: 4, question: "E o 'CRÉDITO' no raciocínio contábil representa:", options: ["Sempre a riqueza pessoal do dono.", "Uma doação de caridade.", "A ORIGEM dos recursos (ex: uma dívida contraída no banco ou venda gerando receita).", "O limite do cartão."], correct: 2, studyFeedback: "Rever Semana 13. Da onde o recurso saiu ou como ele foi gerado é classificado com um Crédito.", curiosity: "Quando você toma um empréstimo, a 'origem' foi o banco (Credor). É por isso que passivos aumentam com lançamentos a Crédito." },
+            { id: 64, competence: 4, question: "A DRE (Demonstração do Resultado do Exercício) serve principalmente para:", options: ["Ver os carros comprados.", "Listar o nome de todos os funcionários.", "Confrontar Receitas e Despesas num período para apurar se houve Lucro ou Prejuízo.", "Avaliar o saldo bancário futuro."], correct: 2, studyFeedback: "Rever Semana 15. A DRE é uma demonstração de fluxo que responde a grande pergunta: 'Esta empresa dá dinheiro?'", curiosity: "Você pode ter um galpão gigante e rico (Patrimônio alto), mas ter uma DRE negativa sangrando prejuízo todos os dias!" },
+            { id: 65, competence: 4, question: "A conta 'Razonete', frequentemente desenhada em forma de 'T', possui:", options: ["Lado esquerdo para despesas, lado direito para salários.", "Lado esquerdo para Débitos e lado direito para Créditos.", "Lado direito para chefes, lado esquerdo para empregados.", "Uma perna mais longa que a outra obrigatoriamente."], correct: 1, studyFeedback: "Rever Semana 13. O Razonete é a ferramenta visual número 1 do estudante de contabilidade para entender lançamentos.", curiosity: "Mesmo com mega softwares hoje, diretores contábeis ainda desenham grandes 'T's num quadro branco para resolver lançamentos complexos!" },
+            { id: 66, competence: 4, question: "Na compra de móveis para escritório pagos à vista (em dinheiro vivo), quais são as contas envolvidas?", options: ["Débito em Receita / Crédito em Móveis.", "Débito em Móveis (aplicação) / Crédito em Caixa (origem do dinheiro).", "Débito em Fornecedores / Crédito em Caixa.", "Não se anota pois foi à vista."], correct: 1, studyFeedback: "Rever Semana 13. A origem foi o seu caixa sacado (Crédito). A aplicação foi a compra dos Móveis novos (Débito).", curiosity: "O método das partidas dobradas conta a história completa da ação: de onde a verba saiu e para onde ela fisicamente foi parar!" },
+            { id: 67, competence: 4, question: "O 'Balancete de Verificação' tem a função de:", options: ["Substituir definitivamente o Balanço.", "Medir a pressão do maquinário da indústria.", "Listar todas as contas e seus saldos devedores e credores para verificar se a soma de débitos = soma de créditos.", "Calcular o 13º salário."], correct: 2, studyFeedback: "Rever Semana 14. O Balancete é um rascunho vital. É a prova dos nove contábil antes de fechar a contabilidade.", curiosity: "Antigamente, quando o total de créditos do Balancete não batia com o total de débitos, contadores perdiam o fim de semana procurando o erro no livro diário!" },
+            { id: 68, competence: 4, question: "O que é a 'ARE' na contabilidade de fechamento?", options: ["Ação de Risco Elevado.", "Apuração do Resultado do Exercício - conta temporária para onde transferimos receitas e despesas para somá-las.", "Associação dos Repositores Especializados.", "Ativo de Retenção Econômica."], correct: 1, studyFeedback: "Rever Semana 16. A ARE é como uma 'bacia' onde jogamos todas as receitas e despesas no dia 31 de dezembro para bater a massa do lucro.", curiosity: "Logo depois do réveillon, no primeiro dia do ano novo contábil, as contas de receitas e despesas amanhecem zeradas, prontas para começar de novo!" },
+            { id: 69, competence: 4, question: "Qual o destino do saldo final da ARE (Lucro ou Prejuízo apurado)?", options: ["Apenas apagar.", "Ele é transferido definitivamente para o Patrimônio Líquido no Balanço Patrimonial (aumentando ou diminuindo a riqueza).", "Vai para a conta bancária pessoal do contador.", "Ele é doado ao estado."], correct: 1, studyFeedback: "Rever Semana 16. Essa transferência é a ponte invisível que liga a DRE ao Balanço Patrimonial.", curiosity: "É assim que uma empresa cresce com o tempo! O lucro do ano anterior fica acumulado e fortalecendo o patrimônio do ano seguinte." },
+            { id: 70, competence: 4, question: "Uma conta com 'Saldo Devedor' significa que:", options: ["A empresa está devendo esse valor ao banco.", "A soma dos Débitos lançados nela é maior que a soma dos Créditos (normal em contas de Ativo e Despesas).", "O sócio tem uma dívida criminal.", "É uma conta proibida."], correct: 1, studyFeedback: "Rever Semana 13. O nome 'devedor' na contabilidade patrimonial NÃO significa dívida, significa apenas que a coluna do Débito foi maior.", curiosity: "Ter saldo devedor na conta 'Caixa' é excelente, pois significa que entrou muito mais dinheiro no cofre do que saiu!" },
+            { id: 71, competence: 4, question: "A primeira linha da DRE representa a:", options: ["Despesa com energia elétrica.", "O Lucro Líquido final.", "A Receita Bruta de Vendas (o total faturado antes de tirar impostos e devoluções).", "O pagamento de empréstimos."], correct: 2, studyFeedback: "Rever Semana 15. A DRE tem estrutura vertical decrescente, começando por tudo que entrou como faturamento bruto e descendo.", curiosity: "Faturar 1 milhão de Receita Bruta é o sonho de muitos, mas se as despesas embaixo forem de 1.1 milhão, o cenário na verdade é um pesadelo!" },
+            { id: 72, competence: 4, question: "O 'Custo da Mercadoria Vendida' (CMV) é subtraído na DRE para achar o:", options: ["Lucro Bruto.", "Imposto de Renda.", "Custo Fixo Mensal.", "Passivo Trabalhista."], correct: 0, studyFeedback: "Rever Semana 15. Receita Líquida - CMV = Lucro Bruto. Se o lucro bruto for baixo ou negativo, o preço do produto pode estar muito baixo.", curiosity: "O CMV não calcula todos os gastos da fábrica, apenas o custo exato ligado apenas àqueles produtos que efetivamente foram VENDIDOS no período." },
+            { id: 73, competence: 4, question: "Qual dos elementos a seguir é obrigatório em UM BOM LANÇAMENTO CONTÁBIL no Livro Diário?", options: ["Nome do dono da fábrica.", "Data, conta a debitar, conta a creditar, valor e o Histórico (narrativa).", "Cor do documento.", "Apenas o valor numérico em reais."], correct: 1, studyFeedback: "Rever Semana 16. O 'Histórico' é a história (Ex: Compra do móvel ref. à NF nº 333).", curiosity: "O histórico salva a pátria em auditorias. Um lançamento de 10 mil solto no balanço levanta suspeitas se não tiver um histórico claro do motivo do gasto." },
+            { id: 74, competence: 4, question: "As 'Notas Explicativas' que acompanham os relatórios financeiros são:", options: ["Uma carta do presidente parabenizando os funcionários.", "Avisos de cobrança para clientes inadimplentes.", "Textos adicionais obrigatórios que explicam regras e detalhes importantes não visíveis nos números do Balanço.", "Propagandas de produtos."], correct: 2, studyFeedback: "Rever Semana 16/12. Os números não contam toda a verdade. O texto explicativo complementa.", curiosity: "Muitos investidores bilionários dizem que leem primeiramente as Notas Explicativas da empresa antes mesmo de olhar os números do balanço!" },
+            { id: 75, competence: 4, question: "O que acontece com as contas patrimoniais (Ativo e Passivo) na virada do ano contábil?", options: ["São zeradas assim como as receitas.", "Seus saldos finais de 31 de dezembro tornam-se os saldos iniciais de 1º de janeiro, pois a riqueza é contínua.", "O governo as confisca.", "Devem ser reavaliadas e publicadas num jornal estrangeiro."], correct: 1, studyFeedback: "Rever Semana 16. Diferente de DRE (que é o resultado de um período), o Balanço reflete a riqueza contínua que não se apaga no ano novo.", curiosity: "A conta 'Banco' do balanço da empresa no dia primeiro de janeiro tem que ter o mesmo saldo exato que ela dormiu no réveillon!" },
+            { id: 76, competence: 4, question: "Na compra de uma Máquina a PRAZO para a fábrica. O lançamento correto é:", options: ["Débito Máquina / Crédito Caixa", "Débito Caixa / Crédito Máquina", "Débito Fornecedores / Crédito Máquina", "Débito Máquina (aplicação) / Crédito Fornecedores (origem da dívida)"], correct: 3, studyFeedback: "Rever Semana 13. A máquina entrou na fábrica (Débito) e a dívida com o fornecedor aumentou (Crédito).", curiosity: "Quando você compra a prazo, você ganhou um bem sem tirar um tostão do caixa naquele dia. Foi o seu fornecedor que, na prática, bancou a origem daquele bem!" },
+            { id: 77, competence: 4, question: "O pagamento do salário dos empregados no quinto dia útil é uma despesa. Qual o impacto?", options: ["Reduz a riqueza líquida (Lucro) no final do exercício.", "Aumenta o Ativo permanentemente.", "Não aparece na DRE.", "Aumenta o lucro se pagar em dinheiro."], correct: 0, studyFeedback: "Rever Semana 15. Despesas diminuem o Lucro. Elas são a remuneração pelo esforço para gerar vendas.", curiosity: "Por isso o gestor monitora as 'Despesas Administrativas' com rigor na DRE: cada corte ali vira lucro instantâneo na linha final." },
+            { id: 78, competence: 4, question: "Sobre os métodos de escrituração. Hoje no Brasil com as IFRS, é utilizado o padrão internacional. Quem os emite localmente?", options: ["O dono da bolsa de valores local.", "O CPC (Comitê de Pronunciamentos Contábeis) adapta o IFRS para as normas brasileiras.", "O delegado de polícia.", "A prefeitura de cada estado individualmente."], correct: 1, studyFeedback: "Rever Semana 12. O CPC emite regras padronizadas (Pronunciamentos) que as empresas devem seguir (Ex: CPC 00, CPC 26).", curiosity: "Graças ao padrão internacional (IFRS e CPC), um balanço feito no interior do Brasil agora pode ser lido e entendido por um investidor no Japão ou na Alemanha!" },
+            { id: 79, competence: 4, question: "A DRE é uma demonstração baseada em 'Regime de Competência'. Isso quer dizer que:", options: ["As contas só são registradas quando o gerente tem 'competência' e vontade de lançá-las.", "Receitas e Despesas são reconhecidas no momento do fato gerador (Ex: dia da venda), independente de quando o dinheiro efetivamente cai no Caixa.", "Só computa as vendas feitas estritamente à vista (dinheiro na mão).", "Apenas funcionários diplomados fazem os registros."], correct: 1, studyFeedback: "Rever Semana 15. Vendeu a prazo hoje? A receita é registrada na DRE do mês de hoje, mesmo o dinheiro só entrando mês que vem.", curiosity: "Por causa do Regime de Competência, uma empresa pode relatar um Lucro gigantesco num mês na DRE e ao mesmo tempo não ter 1 real no Caixa bancário!" },
+            { id: 80, competence: 4, question: "Qual o papel principal do Contador responsável na assinatura das Demonstrações Financeiras?", options: ["Assinar sem olhar a pedido do CEO.", "Atestar a veracidade, fidelidade e cumprimento das normas técnicas sob sua responsabilidade profissional no balanço.", "Apenas somar impostos sem conferir notas.", "Garantir lucros astronômicos manipulando os dados."], correct: 1, studyFeedback: "Rever Semana 14/15. A assinatura do contador dá 'fé' pública de que aqueles números refletem a realidade auditável.", curiosity: "Na época da quebra da corporação norte-americana Enron, o mundo aprendeu da pior forma o risco de quando as assinaturas da auditoria contábil encobrem mentiras!" }
+        ];
+
+        // ==========================================
+        // 2. ESTADO GLOBAL DA APLICAÇÃO
+        // ==========================================
+        let state = {
+            screen: 'splash',
+            lives: 5,
+            xp: 0,
+            missedQuestions: [],
+            isDark: false,
+            fontSize: 'text-base',
+            soundEnabled: true,
+            tourCompleted: false,
+            settingsOpen: false,
+            alertMsg: '',
+            
+            quizQueue: [],
+            currentQIndex: 0,
+            selectedOption: null,
+            quizMode: '',
+            quizFeedback: null,
+            showCuriosity: false
+        };
+
+        // ==========================================
+        // 3. UTILITÁRIOS E ÁUDIO
+        // ==========================================
+        const playTone = (frequency, type, duration, volume = 0.1) => {
+            if (!state.soundEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(frequency, ctx.currentTime);
+                gain.gain.setValueAtTime(volume, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) { console.warn("Áudio não suportado ou bloqueado."); }
+        };
+
+        const playSound = (type) => {
+            if (!state.soundEnabled) return;
+            if (type === 'correct') {
+                playTone(523.25, 'sine', 0.1); 
+                setTimeout(() => playTone(659.25, 'sine', 0.15), 100); 
+                setTimeout(() => playTone(783.99, 'sine', 0.2), 250); 
+            } else if (type === 'wrong') {
+                playTone(300, 'sawtooth', 0.2);
+                setTimeout(() => playTone(250, 'sawtooth', 0.3), 150);
+            } else if (type === 'owl') {
+                playTone(400, 'sine', 0.15);
+                setTimeout(() => playTone(500, 'sine', 0.15), 200);
+            } else if (type === 'click') {
+                playTone(800, 'sine', 0.05, 0.05);
+            }
+        };
+
+        // ==========================================
+        // 4. MASCOTE (SVG)
+        // ==========================================
+        const getMascoteSVG = (mood, className) => {
+            let expression = '';
+            if (mood === 'happy') {
+                expression = `
+                    <circle cx="35" cy="40" r="5" fill="#000" />
+                    <circle cx="65" cy="40" r="5" fill="#000" />
+                    <circle cx="33" cy="38" r="2" fill="#FFF" />
+                    <circle cx="63" cy="38" r="2" fill="#FFF" />
+                `;
+            } else if (mood === 'sad') {
+                expression = `
+                    <path d="M 28 35 Q 35 32 42 38" stroke="#000" stroke-width="2" fill="none" />
+                    <path d="M 58 38 Q 65 32 72 35" stroke="#000" stroke-width="2" fill="none" />
+                    <circle cx="35" cy="42" r="4" fill="#000" />
+                    <circle cx="65" cy="42" r="4" fill="#000" />
+                `;
+            } else if (mood === 'talking') {
+                expression = `
+                    <path d="M 25 35 Q 35 25 45 35" stroke="#5C3A21" stroke-width="3" fill="none" />
+                    <path d="M 55 35 Q 65 25 75 35" stroke="#5C3A21" stroke-width="3" fill="none" />
+                    <circle cx="35" cy="40" r="5" fill="#000" />
+                    <circle cx="65" cy="40" r="5" fill="#000" />
+                `;
+            }
+
+            return `
+            <svg viewBox="0 0 100 100" class="overflow-visible transition-all duration-300 ${className}" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="bodyGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#8B5A2B"/>
+                  <stop offset="100%" stop-color="#5C3A21"/>
+                </radialGradient>
+                <radialGradient id="bellyGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#F5DEB3"/>
+                  <stop offset="100%" stop-color="#DEB887"/>
+                </radialGradient>
+              </defs>
+              <polygon points="20,20 35,40 15,40" fill="#5C3A21" />
+              <polygon points="80,20 65,40 85,40" fill="#5C3A21" />
+              <ellipse cx="50" cy="55" rx="35" ry="40" fill="url(#bodyGrad)" />
+              <ellipse cx="50" cy="65" rx="25" ry="25" fill="url(#bellyGrad)" />
+              <polygon points="50,45 52,50 58,50 53,54 55,60 50,56 45,60 47,54 42,50 48,50" fill="#FFD700" />
+              <circle cx="35" cy="40" r="12" fill="#FFF" />
+              <circle cx="65" cy="40" r="12" fill="#FFF" />
+              ${expression}
+              <polygon points="45,45 55,45 50,55" fill="#FFA500" />
+              <ellipse cx="15" cy="65" rx="8" ry="25" fill="#5C3A21" transform="rotate(15 15 65)" />
+              <ellipse cx="85" cy="65" rx="8" ry="25" fill="#5C3A21" transform="rotate(-15 85 65)" />
+              <path d="M 40 95 L 40 90 L 35 95 Z" fill="#FFA500"/>
+              <path d="M 60 95 L 60 90 L 65 95 Z" fill="#FFA500"/>
+            </svg>`;
+        };
+
+        // ==========================================
+        // 5. LÓGICA DE NEGÓCIO E NAVEGAÇÃO
+        // ==========================================
+        
+        function updateRootClasses() {
+            document.documentElement.classList.toggle('dark', state.isDark);
+            const appRoot = document.getElementById('app-root');
+            appRoot.className = `flex-1 w-full h-full flex flex-col ${state.fontSize}`;
+        }
+
+        window.setScreen = (screenName) => {
+            state.screen = screenName;
+            render();
+        };
+
+        window.toggleDark = () => {
+            playSound('click');
+            state.isDark = !state.isDark;
+            renderModals();
+            updateRootClasses();
+        };
+
+        window.toggleSound = () => {
+            playSound('click');
+            state.soundEnabled = !state.soundEnabled;
+            renderModals();
+        };
+
+        window.setFontSize = (size) => {
+            playSound('click');
+            state.fontSize = size;
+            updateRootClasses();
+            renderModals();
+        };
+
+        window.setSettingsOpen = (isOpen) => {
+            playSound('click');
+            state.settingsOpen = isOpen;
+            renderModals();
+        };
+
+        window.setAlertMsg = (msg) => {
+            state.alertMsg = msg;
+            renderModals();
+        };
+
+        window.setShowCuriosity = (show) => {
+            if(show) playSound('click');
+            state.showCuriosity = show;
+            renderModals();
+        }
+
+        window.startTourOrHome = () => {
+            playSound('click');
+            if (!state.tourCompleted) {
+                playSound('owl');
+                setScreen('tour');
+            } else {
+                setScreen('home');
+            }
+        };
+
+        window.finishTour = () => {
+            playSound('click');
+            state.tourCompleted = true;
+            setScreen('home');
+        };
+
+        window.startCompetence = (compNum) => {
+            playSound('click');
+            if (state.lives <= 0) {
+                setScreen('outOfLives');
+                return;
+            }
+            const questions = quizDatabase.filter(q => q.competence === compNum);
+            const shuffled = [...questions].sort(() => Math.random() - 0.5);
+            state.quizQueue = shuffled;
+            state.currentQIndex = 0;
+            state.quizMode = 'normal';
+            state.quizFeedback = null;
+            state.selectedOption = null;
+            setScreen('quiz');
+        };
+
+        window.startReview = () => {
+            playSound('click');
+            if (state.missedQuestions.length === 0) {
+                setAlertMsg("Você não tem questões para revisar! Ótimo trabalho!");
+                return;
+            }
+            const shuffled = [...state.missedQuestions].sort(() => Math.random() - 0.5).slice(0, 5); 
+            state.quizQueue = shuffled;
+            state.currentQIndex = 0;
+            state.quizMode = 'review';
+            state.quizFeedback = null;
+            state.selectedOption = null;
+            setScreen('quiz');
+        };
+
+        window.startSimulado = () => {
+            playSound('click');
+            if (state.lives <= 0) {
+                setScreen('outOfLives');
+                return;
+            }
+            const shuffled = [...quizDatabase].sort(() => Math.random() - 0.5).slice(0, 15);
+            state.quizQueue = shuffled;
+            state.currentQIndex = 0;
+            state.quizMode = 'simulado';
+            state.quizFeedback = null;
+            state.selectedOption = null;
+            setScreen('quiz');
+        };
+
+        window.triggerLifeRecovery = () => {
+            playSound('click');
+            if (state.missedQuestions.length > 0) {
+                const recoveryQ = state.missedQuestions[Math.floor(Math.random() * state.missedQuestions.length)];
+                state.quizQueue = [recoveryQ];
+            } else {
+                const extraQ = quizDatabase[Math.floor(Math.random() * quizDatabase.length)];
+                state.quizQueue = [extraQ];
+            }
+            state.currentQIndex = 0;
+            state.quizMode = 'recover';
+            state.quizFeedback = null;
+            state.selectedOption = null;
+            setScreen('quiz');
+        };
+
+        window.setSelectedOption = (idx) => {
+            if (state.quizFeedback !== null) return;
+            playSound('click');
+            state.selectedOption = idx;
+            render();
+        };
+
+        window.handleVerify = () => {
+            if (state.selectedOption === null) return;
+            
+            const currentQ = state.quizQueue[state.currentQIndex];
+            const isCorrect = state.selectedOption === currentQ.correct;
+
+            if (isCorrect) {
+                playSound('correct');
+                state.quizFeedback = 'correct';
+                state.xp += 10;
+                if (state.quizMode === 'recover') {
+                    state.lives = state.lives + 1 > 5 ? 5 : state.lives + 1;
+                    state.missedQuestions = state.missedQuestions.filter(q => q.id !== currentQ.id);
+                } else if (state.quizMode === 'review') {
+                    state.missedQuestions = state.missedQuestions.filter(q => q.id !== currentQ.id);
+                }
+            } else {
+                playSound('wrong');
+                state.quizFeedback = 'wrong';
+                
+                if (state.quizMode !== 'recover' && state.quizMode !== 'review') {
+                    state.lives -= 1;
+                    if (!state.missedQuestions.find(q => q.id === currentQ.id)) {
+                        state.missedQuestions.push(currentQ);
+                    }
+                }
+            }
+            render();
+        };
+
+        window.handleNextQuestion = () => {
+            playSound('click');
+            state.showCuriosity = false;
+            renderModals();
+            
+            if (state.quizFeedback === 'wrong' && state.lives === 0 && state.quizMode !== 'recover') {
+                setScreen('outOfLives');
+                return;
+            }
+
+            if (state.currentQIndex + 1 < state.quizQueue.length) {
+                state.currentQIndex += 1;
+                state.quizFeedback = null;
+                state.selectedOption = null;
+                render();
+            } else {
+                setScreen('home');
+            }
+        };
+
+        // ==========================================
+        // 6. RENDERIZAÇÃO DE INTERFACE
+        // ==========================================
+
+        function getCardClass() {
+            return state.isDark ? "bg-slate-800 border-slate-700" : "bg-white border-slate-200";
+        }
+
+        function renderSplash() {
+            return `
+            <div class="animate-fade-in min-h-screen flex flex-col items-center justify-center p-6 lg:p-12 text-center">
+                ${getMascoteSVG('happy', 'w-40 h-40 md:w-56 md:h-56 mb-6 md:mb-10 drop-shadow-lg animate-bounce-slow')}
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 text-green-500 tracking-tight">EmpreendeQuiz</h1>
+                <h2 class="text-xl md:text-2xl font-medium mb-10 opacity-80">Módulo Empreendedorismo e Sustentabilidade da Unisuam</h2>
+                
+                <div class="p-6 md:p-8 rounded-2xl border-2 mb-8 w-full max-w-md lg:max-w-lg ${getCardClass()} shadow-sm">
+                    <p class="italic mb-4 text-lg md:text-xl">"Como é feliz o homem que acha a sabedoria, o homem que obtém entendimento."</p>
+                    <p class="font-bold opacity-70">— Provérbios 3:13</p>
+                </div>
+
+                <div class="opacity-60 text-sm md:text-base mb-8 space-y-1">
+                    <p>Desenvolvido por <strong>Anderson Daniel</strong></p>
+                    <p>@anderson.vieira.contabil</p>
+                    <p>adanv.vieira@gmail.com</p>
+                </div>
+
+                <button onclick="window.startTourOrHome()" class="w-full max-w-sm md:max-w-md py-4 md:py-5 bg-green-500 hover:bg-green-600 text-white font-bold rounded-2xl text-xl md:text-2xl shadow-[0_4px_0_0_#16a34a] active:shadow-none active:translate-y-1 transition-all">
+                    Começar
+                </button>
+            </div>`;
+        }
+
+        function renderTour() {
+            return `
+            <div class="animate-slide-up min-h-screen flex flex-col items-center justify-center p-6 lg:p-12 text-center">
+                ${getMascoteSVG('talking', 'w-48 h-48 md:w-64 md:h-64 mb-8 drop-shadow-xl')}
+                <div class="p-6 md:p-10 rounded-2xl border-2 mb-8 w-full max-w-lg lg:max-w-2xl relative ${getCardClass()}">
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 w-8 h-8 md:w-10 md:h-10 rotate-45 ${getCardClass()} border-b-0 border-r-0"></div>
+                    <h2 class="text-2xl md:text-3xl font-bold mb-4 md:mb-6 text-green-500 relative z-10">Olá! Eu sou a Estrela Solitária!</h2>
+                    <p class="text-lg md:text-xl mb-6 md:mb-8 relative z-10">Serei sua guia nesta jornada pelo <strong>Empreendedorismo e Contabilidade</strong>.</p>
+                    <ul class="text-left space-y-4 mb-8 md:mb-10 font-medium md:text-lg opacity-80 relative z-10">
+                        <li class="flex items-center gap-3"><i data-lucide="heart" class="text-red-500 w-6 h-6 shrink-0 fill-current"></i> Você tem 5 vidas. Se errar, perde uma.</li>
+                        <li class="flex items-center gap-3"><i data-lucide="trophy" class="text-yellow-500 w-6 h-6 shrink-0 fill-current"></i> Ganhe XP acertando as questões.</li>
+                        <li class="flex items-center gap-3"><i data-lucide="search" class="text-blue-500 w-6 h-6 shrink-0"></i> Clique em "Saiba Mais" para ver curiosidades comigo!</li>
+                    </ul>
+                    <button onclick="window.finishTour()" class="w-full py-4 md:py-5 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-xl text-xl shadow-[0_4px_0_0_#2563eb] active:shadow-none active:translate-y-1 transition-all relative z-10">
+                        Entendi, vamos lá!
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        function renderHome() {
+            const compsHTML = [
+                { id: 1, title: "Competência 1", desc: "Semanas 01 a 04", color: "bg-blue-500", shadow: "shadow-[0_4px_0_0_#2563eb]" },
+                { id: 2, title: "Competência 2", desc: "Semanas 05 a 08", color: "bg-purple-500", shadow: "shadow-[0_4px_0_0_#9333ea]" },
+                { id: 3, title: "Competência 3", desc: "Semanas 09 a 12", color: "bg-orange-500", shadow: "shadow-[0_4px_0_0_#ea580c]" },
+                { id: 4, title: "Competência 4", desc: "Semanas 13 a 16", color: "bg-teal-500", shadow: "shadow-[0_4px_0_0_#0d9488]" }
+            ].map(comp => `
+                <button onclick="window.startCompetence(${comp.id})" class="w-full flex items-center justify-between p-5 md:p-6 lg:p-8 rounded-2xl text-white ${comp.color} ${comp.shadow} active:shadow-none active:translate-y-1 transition-all">
+                    <div class="text-left">
+                        <h4 class="font-extrabold text-xl md:text-2xl lg:text-3xl">${comp.title}</h4>
+                        <span class="opacity-90 font-medium md:text-lg mt-1 block">${comp.desc}</span>
+                    </div>
+                    <i data-lucide="play" class="w-8 h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 opacity-80 fill-current"></i>
+                </button>
+            `).join('');
+
+            return `
+            <div class="animate-fade-in flex-1 flex flex-col pb-20">
+                <header class="sticky top-0 z-20 flex justify-between items-center p-4 md:px-8 lg:px-12 border-b ${state.isDark ? 'border-slate-800 bg-slate-900/95' : 'border-slate-200 bg-white/95'} backdrop-blur-sm">
+                    <div class="flex items-center gap-3 md:gap-6">
+                        <button onclick="window.setScreen('splash')" class="p-2 md:p-3 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-full transition" title="Sair">
+                            <i data-lucide="arrow-left" class="w-6 h-6 md:w-8 md:h-8"></i>
+                        </button>
+                        <div class="flex gap-4 md:gap-8 font-bold text-lg md:text-xl">
+                            <div class="flex items-center gap-1 md:gap-2 text-red-500"><i data-lucide="heart" class="w-5 h-5 md:w-6 md:h-6 fill-current"></i> ${state.lives}</div>
+                            <div class="flex items-center gap-1 md:gap-2 text-yellow-500"><i data-lucide="star" class="w-5 h-5 md:w-6 md:h-6 fill-current"></i> ${state.xp}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 md:gap-4">
+                        <button onclick="window.setScreen('references')" class="p-2 md:p-3 text-blue-500 hover:bg-blue-100 dark:hover:bg-slate-800 rounded-full transition"><i data-lucide="book-open" class="w-6 h-6 md:w-7 md:h-7"></i></button>
+                        <button onclick="window.setSettingsOpen(true)" class="p-2 md:p-3 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-full transition"><i data-lucide="settings" class="w-6 h-6 md:w-7 md:h-7"></i></button>
+                    </div>
+                </header>
+
+                <main class="flex-1 p-4 md:p-8 max-w-4xl mx-auto w-full flex flex-col gap-6 md:gap-10 mt-4 md:mt-8">
+                    <div class="space-y-4">
+                        <h3 class="font-bold text-xl md:text-2xl mb-4 md:mb-6 flex items-center gap-2 md:gap-3">
+                            <i data-lucide="book" class="w-6 h-6 md:w-8 md:h-8 text-green-500"></i> Trilhas de Aprendizagem
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">${compsHTML}</div>
+                    </div>
+
+                    <div class="mt-4 pt-6 md:pt-10 border-t-2 border-dashed border-slate-300 dark:border-slate-700">
+                        <h3 class="font-bold text-xl md:text-2xl mb-4 md:mb-6">Modos de Prática</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                            <button onclick="window.startReview()" class="w-full flex items-center gap-4 md:gap-6 p-4 md:p-6 rounded-2xl border-2 ${getCardClass()} hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                                <div class="p-3 md:p-4 bg-indigo-100 dark:bg-indigo-900/50 rounded-xl md:rounded-2xl text-indigo-500"><i data-lucide="rotate-ccw" class="w-6 h-6 md:w-8 md:h-8"></i></div>
+                                <div class="text-left">
+                                    <h4 class="font-bold text-lg md:text-xl">Revisão Inteligente</h4>
+                                    <p class="opacity-70 text-sm md:text-base mt-1">Pratique o que você errou (${state.missedQuestions.length})</p>
+                                </div>
+                            </button>
+                            <button onclick="window.startSimulado()" class="w-full flex items-center gap-4 md:gap-6 p-4 md:p-6 rounded-2xl border-2 ${getCardClass()} hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                                <div class="p-3 md:p-4 bg-red-100 dark:bg-red-900/50 rounded-xl md:rounded-2xl text-red-500"><i data-lucide="trophy" class="w-6 h-6 md:w-8 md:h-8"></i></div>
+                                <div class="text-left">
+                                    <h4 class="font-bold text-lg md:text-xl">Simulado Final</h4>
+                                    <p class="opacity-70 text-sm md:text-base mt-1">Teste geral de conhecimentos</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </main>
+            </div>`;
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+
+        function renderQuiz() {
+            if (!state.quizQueue || state.quizQueue.length === 0) return '';
+            const currentQ = state.quizQueue[state.currentQIndex];
+            const progress = (state.currentQIndex / state.quizQueue.length) * 100;
+
+            let optionsHTML = currentQ.options.map((opt, idx) => {
+                const isSelected = state.selectedOption === idx;
+                const isCorrectOpt = currentQ.correct === idx;
+                
+                let btnStateClasses = `border-2 ${getCardClass()} hover:bg-slate-100 dark:hover:bg-slate-700`;
+                if (isSelected && !state.quizFeedback) {
+                    btnStateClasses = "border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-2";
+                } else if (state.quizFeedback) {
+                    if (isCorrectOpt) {
+                        btnStateClasses = "border-green-500 bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 border-2";
+                    } else if (isSelected && !isCorrectOpt) {
+                        btnStateClasses = "border-red-500 bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300 border-2 opacity-70";
+                    } else {
+                        btnStateClasses = "border-slate-200 dark:border-slate-700 opacity-50";
+                    }
+                }
+
+                return `
+                <button 
+                    ${state.quizFeedback !== null ? 'disabled' : ''} 
+                    onclick="window.setSelectedOption(${idx})" 
+                    class="w-full text-left p-4 md:p-6 rounded-2xl font-medium md:text-xl transition-all ${btnStateClasses}">
+                    ${escapeHTML(opt)}
+                </button>`;
+            }).join('');
+
+            let feedbackHTML = '';
+            if (state.quizFeedback) {
+                const isCorrect = state.quizFeedback === 'correct';
+                feedbackHTML = `
+                <div class="animate-slide-up max-w-3xl mx-auto rounded-2xl p-6 md:p-8 ${isCorrect ? 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200' : 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200'}">
+                    <div class="flex justify-between items-start mb-6 md:mb-8 gap-4">
+                        <div class="flex-1">
+                            <h3 class="text-2xl md:text-3xl font-extrabold mb-2 md:mb-4">${isCorrect ? 'Certo!' : 'Incorreto'}</h3>
+                            ${!isCorrect ? `<p class="font-medium opacity-90 text-sm md:text-lg leading-snug">${escapeHTML(currentQ.studyFeedback)}</p>` : ''}
+                        </div>
+                        <button onclick="window.setShowCuriosity(true)" class="p-3 md:p-4 rounded-xl md:rounded-2xl font-bold flex flex-col items-center gap-1 shrink-0 transition-colors ${isCorrect ? 'bg-green-200 text-green-900 hover:bg-green-300 dark:bg-green-800 dark:text-green-100' : 'bg-red-200 text-red-900 hover:bg-red-300 dark:bg-red-800 dark:text-red-100'}">
+                            <i data-lucide="search" class="w-6 h-6 md:w-8 md:h-8"></i>
+                            <span class="text-xs md:text-sm uppercase tracking-wider">Saiba Mais</span>
+                        </button>
+                    </div>
+                    <button onclick="window.handleNextQuestion()" class="w-full py-4 md:py-5 font-bold rounded-xl md:rounded-2xl text-xl md:text-2xl text-white shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-1 transition-all ${isCorrect ? 'bg-green-500 hover:bg-green-600' : 'bg-red-500 hover:bg-red-600'}">
+                        Continuar
+                    </button>
+                </div>`;
+            } else {
+                feedbackHTML = `
+                <button 
+                    ${state.selectedOption === null ? 'disabled' : ''} 
+                    onclick="window.handleVerify()" 
+                    class="w-full max-w-3xl mx-auto block py-4 md:py-5 font-bold rounded-2xl text-xl md:text-2xl transition-all ${state.selectedOption !== null ? 'bg-green-500 hover:bg-green-600 text-white shadow-[0_4px_0_0_#16a34a] active:shadow-none active:translate-y-1' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'}">
+                    Verificar
+                </button>`;
+            }
+
+            return `
+            <div class="animate-fade-in flex-1 flex flex-col">
+                <header class="p-4 md:p-6 lg:px-12 flex items-center gap-4 border-b border-slate-200 dark:border-slate-800">
+                    <button onclick="window.setScreen('home')" class="flex items-center justify-center w-12 h-12 md:w-14 md:h-14 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-full transition-all shadow-sm shrink-0">
+                        <i data-lucide="home" class="w-6 h-6 md:w-7 md:h-7"></i>
+                    </button>
+                    <div class="flex-1 h-4 md:h-6 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-green-500 transition-all duration-500 ease-out" style="width: ${progress}%"></div>
+                    </div>
+                    <div class="flex items-center gap-1 md:gap-2 font-bold text-xl text-red-500 shrink-0">
+                        <i data-lucide="heart" class="w-6 h-6 md:w-8 md:h-8 fill-current"></i> ${state.lives}
+                    </div>
+                </header>
+
+                <main class="flex-1 flex flex-col p-4 md:p-8 max-w-3xl mx-auto w-full justify-center">
+                    <div class="mb-4 md:mb-6">
+                        ${state.quizMode === 'recover' ? 
+                            '<span class="inline-block text-purple-600 dark:text-purple-300 font-bold text-xs md:text-sm uppercase tracking-widest bg-purple-100 dark:bg-purple-900/50 px-3 md:px-4 py-1.5 md:py-2 rounded-full">Questão de Recuperação</span>' : 
+                            `<span class="inline-block text-slate-600 dark:text-slate-300 font-bold text-xs md:text-sm uppercase tracking-widest bg-slate-200 dark:bg-slate-800 px-3 md:px-4 py-1.5 md:py-2 rounded-full shadow-sm">Questão ${state.currentQIndex + 1} de ${state.quizQueue.length}</span>`
+                        }
+                    </div>
+                    <h2 class="text-xl md:text-3xl lg:text-4xl leading-tight font-bold mb-8 md:mb-12">${escapeHTML(currentQ.question)}</h2>
+                    <div class="space-y-3 md:space-y-4">${optionsHTML}</div>
+                </main>
+
+                <div class="border-t-2 ${state.isDark ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white'} p-4 md:p-6 lg:p-8">
+                    ${feedbackHTML}
+                </div>
+            </div>`;
+        }
+
+        function renderReferences() {
+            return `
+            <div class="animate-fade-in flex-1 flex flex-col p-4 md:p-8 lg:px-12">
+                <header class="flex items-center gap-4 mb-6 md:mb-10 pt-4 border-b pb-4 md:pb-6 border-slate-200 dark:border-slate-800">
+                    <button onclick="window.setScreen('home')" class="flex items-center justify-center w-12 h-12 md:w-14 md:h-14 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-full transition shadow-sm shrink-0">
+                        <i data-lucide="home" class="w-6 h-6 md:w-7 md:h-7"></i>
+                    </button>
+                    <h2 class="text-2xl md:text-3xl lg:text-4xl font-bold flex items-center gap-3">
+                        <i data-lucide="book-open" class="w-8 h-8 md:w-10 md:h-10 text-blue-500"></i> Referências Bibliográficas
+                    </h2>
+                </header>
+                <main class="flex-1 max-w-4xl mx-auto w-full pb-10">
+                    <div class="p-6 md:p-10 rounded-3xl border-2 ${getCardClass()} space-y-6 md:space-y-8 shadow-sm">
+                        <p class="opacity-70 text-sm md:text-base font-bold uppercase tracking-widest text-center mb-4 md:mb-8 text-blue-500">Padrão ABNT</p>
+                        <ul class="space-y-4 md:space-y-6 text-sm md:text-lg lg:text-xl leading-relaxed text-justify">
+                            ${referenciasABNT.map(ref => `<li class="pb-4 md:pb-6 border-b border-slate-200 dark:border-slate-700 last:border-0 last:pb-0">${escapeHTML(ref)}</li>`).join('')}
+                        </ul>
+                    </div>
+                </main>
+            </div>`;
+        }
+
+        function renderOutOfLives() {
+            return `
+            <div class="animate-fade-in min-h-screen flex flex-col items-center justify-center p-6 md:p-12 text-center">
+                ${getMascoteSVG('sad', 'w-48 h-48 md:w-64 md:h-64 mb-8 md:mb-12 drop-shadow-xl')}
+                <h2 class="text-3xl md:text-5xl font-extrabold mb-4 md:mb-6 text-red-500">Vidas Esgotadas!</h2>
+                <p class="text-lg md:text-2xl mb-8 md:mb-12 opacity-80 max-w-sm md:max-w-xl leading-relaxed">
+                    Você não tem mais corações. Mas não desista! Faça uma <strong>Questão Extra de Recuperação</strong> para ganhar 1 vida de volta e continuar seus estudos.
+                </p>
+                <div class="flex flex-col md:flex-row gap-4 w-full max-w-sm md:max-w-2xl">
+                    <button onclick="window.triggerLifeRecovery()" class="w-full py-4 md:py-6 bg-purple-500 hover:bg-purple-600 text-white font-bold rounded-2xl text-xl md:text-2xl shadow-[0_4px_0_0_#9333ea] active:shadow-none active:translate-y-1 transition-all flex items-center justify-center gap-3">
+                        <i data-lucide="heart" class="w-6 h-6 md:w-8 md:h-8 fill-current"></i> Recuperar Vida
+                    </button>
+                    <button onclick="window.setScreen('home')" class="w-full py-4 md:py-6 font-bold rounded-2xl text-xl md:text-2xl border-2 transition-all ${state.isDark ? 'border-slate-700 hover:bg-slate-800' : 'border-slate-300 hover:bg-slate-100'}">
+                        Voltar ao Início
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        // ==========================================
+        // 7. RENDERIZAÇÃO DE MODAIS
+        // ==========================================
+        function renderModals() {
+            const container = document.getElementById('modal-container');
+            let html = '';
+
+            // Modal de Configurações
+            if (state.settingsOpen) {
+                html += `
+                <div class="animate-fade-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                    <div class="w-full max-w-sm md:max-w-md rounded-3xl p-6 md:p-8 ${getCardClass()} animate-slide-up">
+                        <h3 class="text-2xl md:text-3xl font-bold mb-6 md:mb-8 text-center">Configurações</h3>
+                        <div class="space-y-6 md:space-y-8">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold md:text-lg flex items-center gap-2"><i data-lucide="volume-2"></i> Som</span>
+                                <button onclick="window.toggleSound()" class="p-3 md:p-4 rounded-xl border-2 transition ${state.soundEnabled ? 'bg-green-100 border-green-500 text-green-600' : 'bg-slate-100 border-slate-300 dark:bg-slate-800 text-slate-500'}">
+                                    <i data-lucide="${state.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-6 h-6"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold md:text-lg flex items-center gap-2"><i data-lucide="moon"></i> Tema Escuro</span>
+                                <button onclick="window.toggleDark()" class="p-3 md:p-4 rounded-xl border-2 transition ${state.isDark ? 'bg-indigo-100 border-indigo-500 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-400' : 'bg-slate-100 border-slate-300 dark:bg-slate-800 text-slate-500'}">
+                                    <i data-lucide="${state.isDark ? 'moon' : 'sun'}" class="w-6 h-6"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold md:text-lg flex items-center gap-2"><i data-lucide="type"></i> Tam. Letra</span>
+                                <div class="flex gap-2 md:gap-3">
+                                    ${['text-sm', 'text-base', 'text-lg'].map(size => `
+                                        <button onclick="window.setFontSize('${size}')" class="w-12 h-12 md:w-14 md:h-14 flex items-center justify-center font-bold md:text-lg rounded-xl border-2 transition ${state.fontSize === size ? 'bg-blue-100 border-blue-500 text-blue-600 dark:bg-blue-900/50 dark:text-blue-400' : 'bg-slate-100 border-slate-300 dark:bg-slate-800 text-slate-500'}">
+                                            ${size === 'text-sm' ? 'A-' : size === 'text-lg' ? 'A+' : 'A'}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="window.setSettingsOpen(false)" class="w-full mt-8 md:mt-10 py-4 font-bold rounded-xl text-xl md:text-2xl bg-green-500 text-white shadow-[0_4px_0_0_#16a34a] active:shadow-none active:translate-y-1 transition-all">
+                            Fechar
+                        </button>
+                    </div>
+                </div>`;
+            }
+
+            // Modal de Alerta
+            if (state.alertMsg) {
+                html += `
+                <div class="animate-fade-in fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                    <div class="w-full max-w-sm md:max-w-md rounded-3xl p-6 md:p-8 text-center ${getCardClass()} animate-slide-up">
+                        ${getMascoteSVG('happy', 'w-24 h-24 md:w-32 md:h-32 mx-auto mb-4 md:mb-6 drop-shadow-md')}
+                        <h3 class="text-xl md:text-2xl font-bold mb-6 md:mb-8">${escapeHTML(state.alertMsg)}</h3>
+                        <button onclick="window.setAlertMsg('')" class="w-full py-3 md:py-4 bg-blue-500 hover:bg-blue-600 text-white font-bold text-lg md:text-xl rounded-xl shadow-[0_4px_0_0_#2563eb] active:shadow-none active:translate-y-1 transition-all">
+                            Entendi
+                        </button>
+                    </div>
+                </div>`;
+            }
+
+            // Modal de Curiosidade
+            if (state.showCuriosity && state.quizQueue.length > 0) {
+                const currentQ = state.quizQueue[state.currentQIndex];
+                html += `
+                <div class="animate-fade-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+                    <div class="w-full max-w-sm md:max-w-md lg:max-w-lg rounded-3xl p-6 md:p-8 relative ${getCardClass()} text-center animate-slide-up">
+                        <div class="absolute -top-16 md:-top-20 left-1/2 transform -translate-x-1/2">
+                            ${getMascoteSVG('happy', 'w-32 h-32 md:w-40 md:h-40 drop-shadow-xl')}
+                        </div>
+                        <h3 class="text-2xl md:text-3xl font-bold mb-4 mt-12 md:mt-16 text-blue-500">Curiosidade!</h3>
+                        <p class="text-lg md:text-xl font-medium opacity-90 mb-8 md:mb-10 leading-relaxed">
+                            ${escapeHTML(currentQ.curiosity)}
+                        </p>
+                        <button onclick="window.setShowCuriosity(false)" class="w-full py-4 md:py-5 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-xl text-xl md:text-2xl shadow-[0_4px_0_0_#2563eb] active:shadow-none active:translate-y-1 transition-all">
+                            Legal!
+                        </button>
+                    </div>
+                </div>`;
+            }
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        // Função de renderização principal
+        function render() {
+            const root = document.getElementById('app-root');
+            let html = '';
+
+            switch (state.screen) {
+                case 'splash': html = renderSplash(); break;
+                case 'tour': html = renderTour(); break;
+                case 'home': html = renderHome(); break;
+                case 'quiz': html = renderQuiz(); break;
+                case 'references': html = renderReferences(); break;
+                case 'outOfLives': html = renderOutOfLives(); break;
+            }
+
+            root.innerHTML = html;
+            updateRootClasses();
+            renderModals(); // Renderiza os modais por cima
+            lucide.createIcons(); // Recarrega os ícones Lucide no novo HTML
+        }
+
+        // Inicializar
+        render();
+
+    </script>
+</body>
+</html>
